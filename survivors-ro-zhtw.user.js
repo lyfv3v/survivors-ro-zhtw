@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Survivors RO 繁體中文化
 // @namespace    karina.survivorsro.zh-tw
-// @version      2.1.2
+// @version      2.1.3
 // @description  Survivors RO 台版繁體中文化（顯示替換，不改存檔）
 // @match        https://survivorsro.com/*
 // @run-at       document-start
@@ -88,6 +88,13 @@
       const tip = core.match(/^(.*) With points it goes up to (\d+)\. The number next to it is what it costs to raise it\.$/);
       if (tip) out = translateCore(tip[1]) + '點數上限為 ' + tip[2] + '；旁邊的數字就是提升它所需花費的點數。';
     }
+    if (out === null && core.includes('. ')) {
+      const parts = core.split(/(?<=\.)\s+/);
+      if (parts.length > 1) {
+        const done = parts.map(part => translateCore(part));
+        if (done.some((d, i) => d !== parts[i])) out = done.join(' ');
+      }
+    }
     if (out === null) {
       out = core;
       for (const [rx, zh] of phraseRules) out = out.replace(rx, zh);
@@ -169,7 +176,13 @@
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT') {
         // still translate placeholder below
       } else if (node.childNodes) {
-        node.childNodes.forEach(translateNode);
+        const full = (node.textContent || '').trim();
+        if (full && full.length < 600 && /[A-Za-z]/.test(full) &&
+            Object.prototype.hasOwnProperty.call(TW, full)) {
+          node.textContent = TW[full];
+        } else {
+          node.childNodes.forEach(translateNode);
+        }
       }
       if (node.getAttribute) {
         for (const a of ATTRS) {
