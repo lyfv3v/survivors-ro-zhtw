@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Survivors RO 繁體中文化
 // @namespace    karina.survivorsro.zh-tw
-// @version      2.1.4
+// @version      2.1.5
 // @description  Survivors RO 台版繁體中文化（顯示替換，不改存檔）
 // @match        https://survivorsro.com/*
 // @run-at       document-start
@@ -178,6 +178,7 @@
       } else if (node.childNodes) {
         const full = (node.textContent || '').trim();
         if (full && full.length < 600 && /[A-Za-z]/.test(full) &&
+            !node.querySelector('[id],input,button,select,textarea,a') &&
             Object.prototype.hasOwnProperty.call(TW, full)) {
           node.textContent = TW[full];
         } else {
